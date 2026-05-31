@@ -8,23 +8,18 @@ use Livewire\Component;
 new #[Layout('layouts.blog')] class extends Component {
     public array $article = [];
 
-    public function mount(string $post): void
+    public function mount(BlogPost $post): void
     {
-        $blogPost = BlogPost::query()
-            ->published()
-            ->slug($post)
-            ->first();
+        abort_unless($post->is_published, 404);
 
-        abort_unless($blogPost, 404);
-
-        $paragraphs = $this->paragraphs($blogPost->summary);
-        $callout = count($paragraphs) > 2 ? array_pop($paragraphs) : $blogPost->summary;
+        $paragraphs = $this->paragraphs($post->summary);
+        $callout = count($paragraphs) > 2 ? array_pop($paragraphs) : $post->summary;
 
         $this->article = [
-            'title' => $blogPost->title,
-            'date' => $blogPost->created_at?->format('M j, Y') ?? 'Field note',
-            'read_time' => $this->readTime($blogPost->summary),
-            'summary' => Str::limit($paragraphs[0] ?? $blogPost->summary, 180),
+            'title' => $post->title,
+            'date' => $post->created_at?->format('M j, Y') ?? 'Field note',
+            'read_time' => $this->readTime($post->summary),
+            'summary' => Str::limit($paragraphs[0] ?? $post->summary, 180),
             'body' => $paragraphs,
             'callout' => $callout,
         ];

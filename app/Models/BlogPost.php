@@ -35,6 +35,11 @@ class BlogPost extends Model
         ];
     }
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     #[Scope]
     protected function ordered(Builder $query): void
     {
@@ -45,11 +50,5 @@ class BlogPost extends Model
     protected function published(Builder $query): void
     {
         $query->where('is_published', true);
-    }
-
-    #[Scope]
-    protected function slug(Builder $query, string $slug): void
-    {
-        $query->where('slug', $slug);
     }
 }
